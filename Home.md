@@ -31,9 +31,9 @@ This is where the automation is built. The GetStageBuilder method should be call
 ## StageBuilder
 The stage builder assists in creating the stage structure, using these two methods:
 ### Configure
-Takes a Func delegate as an argument which should return an instance of the TModule.
+This is where the module gets configured. Takes a Func delegate as an argument which should return an instance of the TModule.
 ### Add
-Is used to attach a child stage.
+Is used to attach a child stage. Takes an Action delegate as an argument which is passed a child stage builder.
 ```c#
         GetStageBuilder<Module>()
             .Configure((b) => new Module(b)
