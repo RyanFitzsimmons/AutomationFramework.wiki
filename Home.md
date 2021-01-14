@@ -49,6 +49,15 @@ Is used to cancel the automation.
 ## `StagePath`
 Is an immutable class which is how the structure of the automation is stored. Each stage has a `StagePath` which describes its position in the automation. For example the root stage of an automation is always `1`, if the root stage had three children they would be `1-1`, `1-2` and `1-3`.
 ## `RunInfo<T>`
+Is an immutable class which describes how the automation should run and from where. There are four properties:
+* `RunType` Type - Is an enum with the following values:
+* * Standard
+* * From
+* * Single
+* * Build
+* `StagePath` Path
+* `T` JobId
+* `T` RequestId
 ## `StageBuilder`
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
