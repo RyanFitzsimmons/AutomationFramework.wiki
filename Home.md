@@ -57,7 +57,7 @@ There is the standard `Module` class and the `Module<T>` class. `Module<T>` prod
     }
 ```
 When inheriting from `Module` the `DoWork()` method is where the logic should go. 
-```
+```c#
     private IStageBuilder CreateExampleModule(StageBuilder<Module> builder) =>
         builder.Configure((b) => new(b)
         {
