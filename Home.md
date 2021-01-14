@@ -2,7 +2,6 @@
 Is a framework to assist in creating modular restartable code. 
 ## KernelBase
 This is the entry point of the Automation Framework. It is an abstract class which takes a generic type of IDataLayer. IDataLayer provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. IDataLayer makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from KernelBase a constructor, two abstract properties and one abstract method must be implemented.
-
 ```c#
     public class Kernel : KernelBase<DataLayer>
     {
@@ -29,3 +28,16 @@ Provided to help keep track of the version of the automation. This way checks ca
 The name of the automation.
 ### Configure
 This is where the automation is built. The GetStageBuilder method should be called to get the root stage builder and this is also what should be returned by the method.
+## StageBuilder
+The stage builder assists in creating the stage structure, using these two methods:
+### Configure
+Takes a Func delegate as an argument which should return an instance of the TModule.
+### Add
+Is used to attach a child stage.
+```c#
+        GetStageBuilder<Module>()
+            .Configure((b) => new Module(b)
+            {
+                Name = "Root"
+            }).Add<Module>((c) => c.Configure((c) => new Module(c)));
+```
