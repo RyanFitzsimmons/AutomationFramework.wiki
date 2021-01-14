@@ -48,7 +48,7 @@ The `Run` method is how the automation process is started. It takes `IRunInfo` a
 Is used to cancel the automation. 
 ## StagePath
 Is an immutable class which is how the structure of the automation is stored. Each stage has a `StagePath` which describes its position in the automation. For example the root stage of an automation is always `1`, if the root stage had three children they would be `1-1`, `1-2` and `1-3`.
-## RunInfo<T>
+## `RunInfo<T>`
 ## StageBuilder
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
