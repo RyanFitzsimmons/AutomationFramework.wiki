@@ -51,13 +51,13 @@ Is an immutable class which is how the structure of the automation is stored. Ea
 ## `RunInfo<T>`
 Is an immutable class which describes how the automation should run and from where. There are four properties:
 * `RunType` Type - Is an enum with the following values:
-* * Standard
-* * From
-* * Single
-* * Build
-* `StagePath` Path
-* `T` JobId
-* `T` RequestId
+  * Standard - Creates a new job. The Path, JobId and RequestId are irrelevant
+  * From - Runs the job matching the JobId from the supplied Path and any of the paths children
+  * Single - Runs the job matching the JobId and only the supplied Path
+  * Build - Creates a new job and only Builds the `StageBuilder`. The Path, JobId and RequestId are irrelevant
+* `StagePath` Path - The path to run
+* `T` JobId - The job to run
+* `T` RequestId - The request Id. A request cannot be re-run
 ## `StageBuilder`
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
