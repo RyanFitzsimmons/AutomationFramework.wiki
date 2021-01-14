@@ -69,3 +69,41 @@ When inheriting from `Module` the `DoWork()` method is where the logic should go
         });
 ```
 A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Action<IModule>` delegate or in the case of the `Module<T>` class the `Func<IModule, TResult>` delegate.
+### IsEnabled
+If false the stage and its children will not run. Is set to true by default.
+### MaxParallelChildren
+If zero all child stages will run in parallel. If set to one the child stages will run one at a time. Anything above one and that will be the limit on how many children can run at one time. Is set to 1 by default.
+### OnLog
+Is an event that is invoked everytime `Log` method is called.
+### OnBuild
+Is an event that is called during the build method.
+### OnCompletion
+Is an event that is called once the `Run` method has completed. Is always called even if the module faults.
+### OnCancellation
+Is an event that is called during the cancellation.
+### PreCancellation
+Is an event that is called just before the cancellation of the stage is actioned. Be aware this is called from the kernel thread.
+### CreateChildren
+```c#
+    GetStageBuilder<Module>()
+        .Configure((b) => new Module(b)
+        {
+            CreateChildren = (b) =>
+            {
+                b.Add<Module>((c) => c.Configure((c) => new Module(c)));
+            }
+        });
+```
+Is passed the `StageBuilder` that created the stage. When children are built this way they will not be created until after the stage has completed. With `Module<T>` this makes it possible to concider the stage result when creating the children.
+```c#
+GetStageBuilder<Module<Result>>()
+        .Configure((b) => new Module<Result>(b)
+        {
+            Work = (m) => new() { IsGood = false },
+            CreateChildren = (b, r) =>
+            {
+                if (r.IsGood)
+                    b.Add<Module>((c) => c.Configure((c) => new Module(c)));
+            }
+        });
+```
