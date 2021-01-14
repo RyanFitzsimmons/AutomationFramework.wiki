@@ -41,3 +41,5 @@ Is used to attach a child stage. Takes an Action delegate as an argument which i
                 Name = "Root"
             }).Add<Module>((c) => c.Configure((c) => new Module(c)));
 ```
+## Module
+There is the standard Module class and the Module<T> class. Module<T> produces a result class which is passed to IDataLayer and can also be used when adding child stages, the standard Module class doesn't not create a result. 
