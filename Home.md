@@ -31,6 +31,21 @@ Provided to help keep track of the version of the automation. This way checks ca
 The name of the automation.
 ### Configure
 This is where the automation is built. The `GetStageBuilder()` method should be called to get the root `StageBuilder` and this is also what should be returned by the method.
+### Run
+The `Run` method is how the automation process is started. It takes `IRunInfo` and `IMetaData` as arguments.
+```c#
+    var kernel = new Kernel(new DataLayer(), new Logger());
+    var task = Task.Factory.StartNew(() => 
+        kernel.Run(RunInfo<int>.Empty, new MetaData()));
+    while (!task.IsCompleted)
+    {
+        if (CancellationRequest(out var path))
+            kernel.Cancel(path);
+        Task.Delay(5000).Wait();
+    }
+```
+### Cancel
+Is used to cancel the automation. 
 ## StageBuilder
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
@@ -94,7 +109,7 @@ Is an event that is called just before the cancellation of the stage is actioned
             }
         });
 ```
-Is passed the `StageBuilder` that created the stage. When children are built this way they will not be created until after the stage has completed. With `Module<T>` this makes it possible to concider the stage result when creating the children.
+Is passed the `StageBuilder` that created the stage. When children are built this way they will not be created until after the stage has completed. With `Module<T>` this makes it possible to consider the stage result when creating the children.
 ```c#
     GetStageBuilder<Module<Result>>()
         .Configure((b) => new Module<Result>(b)
