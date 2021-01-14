@@ -68,4 +68,4 @@ When inheriting from `Module` the `DoWork()` method is where the logic should go
             }
         });
 ```
-A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the 'Work' `Action<IModule>` delegate or in the case of the 'Module<TResult>' class the `Func<IModule, TResult>` delegate.
+A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Action<IModule>` delegate or in the case of the `Module<TResult>` class the `Func<IModule, TResult>` delegate.
