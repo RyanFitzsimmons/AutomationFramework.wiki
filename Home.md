@@ -1,7 +1,7 @@
 # Automation Framework
 Is a framework to assist in creating modular restartable code. 
 ## KernelBase
-This is the entry point of the Automation Framework. It is an abstract class which takes a generic type of IDataLayer. IDataLayer provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. IDataLayer makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from KernelBase a constructor, two abstract properties and one abstract method must be implemented.
+This is the entry point of the Automation Framework. It is an abstract class which takes a generic type of `IDataLayer`. `IDataLayer` provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. `IDataLayer` makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from `KernelBase` a constructor, two abstract properties and one abstract method must be implemented.
 ```c#
     public class Kernel : KernelBase<DataLayer>
     {
@@ -21,19 +21,19 @@ This is the entry point of the Automation Framework. It is an abstract class whi
     }
 ```
 ### Constructor
-Takes the data layer and an implementation of ILogger as arguments.
+Takes the data layer and an implementation of `ILogger` as arguments.
 ### Version
 Provided to help keep track of the version of the automation. This way checks can be performed on the compatibility when restarting the stages of a job.
 ### Name
 The name of the automation.
 ### Configure
-This is where the automation is built. The GetStageBuilder method should be called to get the root stage builder and this is also what should be returned by the method.
+This is where the automation is built. The `GetStageBuilder()` method should be called to get the root `StageBuilder` and this is also what should be returned by the method.
 ## StageBuilder
-The stage builder assists in creating the stage structure, using these two methods:
+The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
-This is where the module gets configured. Takes a Func delegate as an argument which should return an instance of the TModule.
+This is where the module gets configured. Takes a Func delegate as an argument which should return an instance of a class implementing `IModule`.
 ### Add
-Is used to attach a child stage. Takes an Action delegate as an argument which is passed a child stage builder.
+Is used to attach a child stage. Takes an Action delegate as an argument which is passed a child `StageBuilder`.
 ```c#
         GetStageBuilder<Module>()
             .Configure((b) => new Module(b)
