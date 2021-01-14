@@ -4,7 +4,7 @@ Is a framework to assist in creating modular restartable code.
 * Kernel / Job - A kernel is the implementation, a job is a running instance of a kernel.
 * Module / Stage - A module is the implementation, a stage is a running instance of a module.
 ## KernelBase
-This is the entry point of the Automation Framework. It is an abstract class which takes a generic type of `IDataLayer`. `IDataLayer` provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. `IDataLayer` makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from `KernelBase` a constructor, two abstract properties and one abstract method must be implemented.
+This is the core of the Automation Framework. It is an abstract class which takes a generic type of `IDataLayer`. `IDataLayer` provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. `IDataLayer` makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from `KernelBase` a constructor, two abstract properties and one abstract method must be implemented.
 ```c#
     public class Kernel : KernelBase<DataLayer>
     {
@@ -38,12 +38,12 @@ This is where the module gets configured. Takes a `Func` delegate as an argument
 ### Add
 Is used to attach a child stage. Takes an `Action` delegate as an argument which is passed a child `StageBuilder`.
 ```c#
-        GetStageBuilder<Module>()
-            .Configure((b) => new Module(b))
-            .Add<Module>((c) => c.Configure((c) => new Module(c)));
+    GetStageBuilder<Module>()
+        .Configure((b) => new Module(b))
+        .Add<Module>((c) => c.Configure((c) => new Module(c)));
 ```
 ## Module
-There is the standard `Module` class and the `Module<T>` class. `Module<T>` produces a result class which is passed to `IDataLayer` and can also be used when adding child stages, the standard `Module` class doesn't not create a result. 
+There is the standard `Module` class and the `Module<T>` class. `Module<T>` produces a result class which is passed to `IDataLayer` and can also be used when adding child stages, the standard `Module` class doesn't create a result. 
 ```c#
     public class ExampleModule : Module
     {
@@ -68,4 +68,4 @@ When inheriting from `Module` the `DoWork()` method is where the logic should go
             }
         });
 ```
-A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Action<IModule>` delegate or in the case of the `Module<TResult>` class the `Func<IModule, TResult>` delegate.
+A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Action<IModule>` delegate or in the case of the `Module<T>` class the `Func<IModule, TResult>` delegate.
