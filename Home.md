@@ -58,7 +58,7 @@ Is an immutable class which describes how the automation should run and from whe
 * `StagePath` Path - The path to run
 * `T` JobId - The job to run
 * `T` RequestId - The request Id. A request cannot be re-run
-## IMetaData
+## `IMetaData`
 This is an empty interface, the meta data provides a way of passing information into the automation from external sources. 
 ## `StageBuilder`
 The `StageBuilder` assists in creating the stage structure, using these two methods:
