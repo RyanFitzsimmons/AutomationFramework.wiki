@@ -36,10 +36,8 @@ This is where the module gets configured. Takes a Func delegate as an argument w
 Is used to attach a child stage. Takes an Action delegate as an argument which is passed a child `StageBuilder`.
 ```c#
         GetStageBuilder<Module>()
-            .Configure((b) => new Module(b)
-            {
-                Name = "Root"
-            }).Add<Module>((c) => c.Configure((c) => new Module(c)));
+            .Configure((b) => new Module(b))
+            .Add<Module>((c) => c.Configure((c) => new Module(c)));
 ```
 ## Module
 There is the standard `Module` class and the `Module<T>` class. `Module<T>` produces a result class which is passed to `IDataLayer` and can also be used when adding child stages, the standard `Module` class doesn't not create a result. 
