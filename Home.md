@@ -1,5 +1,8 @@
 # Automation Framework
 Is a framework to assist in creating modular restartable code. 
+## Terms
+* Kernel / Job - A kernel is the implementation, a job is a running instance of a kernel.
+* Module / Stage - A module is the implementation, a stage is a running instance of a module.
 ## KernelBase
 This is the entry point of the Automation Framework. It is an abstract class which takes a generic type of `IDataLayer`. `IDataLayer` provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. `IDataLayer` makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from `KernelBase` a constructor, two abstract properties and one abstract method must be implemented.
 ```c#
@@ -31,9 +34,9 @@ This is where the automation is built. The `GetStageBuilder()` method should be 
 ## StageBuilder
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
-This is where the module gets configured. Takes a Func delegate as an argument which should return an instance of a class implementing `IModule`.
+This is where the module gets configured. Takes a `Func` delegate as an argument which should return an instance of a class implementing `IModule`.
 ### Add
-Is used to attach a child stage. Takes an Action delegate as an argument which is passed a child `StageBuilder`.
+Is used to attach a child stage. Takes an `Action` delegate as an argument which is passed a child `StageBuilder`.
 ```c#
         GetStageBuilder<Module>()
             .Configure((b) => new Module(b))
@@ -41,3 +44,28 @@ Is used to attach a child stage. Takes an Action delegate as an argument which i
 ```
 ## Module
 There is the standard `Module` class and the `Module<T>` class. `Module<T>` produces a result class which is passed to `IDataLayer` and can also be used when adding child stages, the standard `Module` class doesn't not create a result. 
+```c#
+    public class ExampleModule : Module
+    {
+        public ExampleModule(IStageBuilder builder) 
+            : base(builder) { }
+
+        public override string Name { get; init; } = "Example Module";
+
+        protected override void DoWork() =>
+            Log(LogLevels.Information, "Doing work...");
+    }
+```
+When inheriting from `Module` the `DoWork()` method is where the logic should go. 
+```
+    private IStageBuilder CreateExampleModule(StageBuilder<Module> builder) =>
+        builder.Configure((b) => new(b)
+        {
+            Name = "Example Module",
+            Work = (m) =>
+            {
+                m.Log(LogLevels.Information, "Doing work...");
+            }
+        });
+```
+A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the 'Work' `Action<IModule>` delegate or in the case of the 'Module<TResult>' class the `Func<IModule, TResult>` delegate.
