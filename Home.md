@@ -3,7 +3,7 @@ Is a framework to assist in creating modular restartable code.
 ## Terms
 * Kernel / Job - A kernel is the implementation, a job is a running instance of a kernel.
 * Module / Stage - A module is the implementation, a stage is a running instance of a module.
-## KernelBase
+## `KernelBase`
 This is the core of the Automation Framework. It is an abstract class which takes a generic type of `IDataLayer`. `IDataLayer` provides a set of methods for storing the status of the jobs, requests, meta data, stages and stage results. It also provides the framework with a way of restarting at specific stages. `IDataLayer` makes it possible to link Automation Framework with a variety of data sources, whether it be an SQL database or MongoDb. When a class inherits from `KernelBase` a constructor, two abstract properties and one abstract method must be implemented.
 ```c#
     public class Kernel : KernelBase<DataLayer>
@@ -46,10 +46,10 @@ The `Run` method is how the automation process is started. It takes `IRunInfo` a
 ```
 ### Cancel
 Is used to cancel the automation. 
-## StagePath
+## `StagePath`
 Is an immutable class which is how the structure of the automation is stored. Each stage has a `StagePath` which describes its position in the automation. For example the root stage of an automation is always `1`, if the root stage had three children they would be `1-1`, `1-2` and `1-3`.
 ## `RunInfo<T>`
-## StageBuilder
+## `StageBuilder`
 The `StageBuilder` assists in creating the stage structure, using these two methods:
 ### Configure
 This is where the module gets configured. Takes a `Func` delegate as an argument which should return an instance of a class implementing `IModule`.
@@ -60,7 +60,7 @@ Is used to attach a child stage. Takes an `Action` delegate as an argument which
         .Configure((b) => new Module(b))
         .Add<Module>((c) => c.Configure((c) => new Module(c)));
 ```
-## Module
+## `Module` / `Module<T>`
 There is the standard `Module` class and the `Module<T>` class. `Module<T>` produces a result class which is passed to `IDataLayer` and can also be used when adding child stages, the standard `Module` class doesn't create a result. 
 ```c#
     public class ExampleModule : Module
