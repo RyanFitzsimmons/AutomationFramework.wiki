@@ -21,3 +21,7 @@ This is the entry point of the Automation Framework. It is an abstract class whi
             GetStageBuilder<AutomationFramework.Module>();
     }
 ```
+### Constructor – Takes the data layer and an implementation of ILogger as arguments.
+### Version – Provided to help keep track of the version of the automation. This way checks can be performed on the compatibility when restarting the stages of a job.
+### Name – The name of the automation.
+### Configure – This is where the automation is built. The GetStageBuilder method should be called to get the root stage builder and this is also what should be returned by the method.
