@@ -96,7 +96,7 @@ Is an event that is called just before the cancellation of the stage is actioned
 ```
 Is passed the `StageBuilder` that created the stage. When children are built this way they will not be created until after the stage has completed. With `Module<T>` this makes it possible to concider the stage result when creating the children.
 ```c#
-GetStageBuilder<Module<Result>>()
+    GetStageBuilder<Module<Result>>()
         .Configure((b) => new Module<Result>(b)
         {
             Work = (m) => new() { IsGood = false },
