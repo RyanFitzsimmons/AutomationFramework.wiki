@@ -35,13 +35,12 @@ This is where the automation is built. The `GetStageBuilder()` method should be 
 The `Run` method is how the automation process is started. It takes `IRunInfo` and `IMetaData` as arguments.
 ```c#
     var kernel = new Kernel(new DataLayer(), new Logger());
-    var task = Task.Factory.StartNew(() => 
-        kernel.Run(RunInfo<int>.Empty, new MetaData()));
+    var task = kernel.Run(RunInfo<int>.Empty, new MetaData());
     while (!task.IsCompleted)
     {
         if (CancellationRequest(out var path))
             kernel.Cancel(path);
-        Task.Delay(5000).Wait();
+        await Task.Delay(5000);
     }
 ```
 ### Cancel
@@ -81,8 +80,11 @@ There is the standard `Module` class and the `Module<T>` class. `Module<T>` prod
 
         public override string Name { get; init; } = "Example Module";
 
-        protected override void DoWork() =>
+        protected override async Task DoWork(CancellationToken token)
+        {
             Log(LogLevels.Information, "Doing work...");
+            await Task.CompletedTask;
+        }
     }
 ```
 When inheriting from `Module` the `DoWork()` method is where the logic should go. 
@@ -91,13 +93,14 @@ When inheriting from `Module` the `DoWork()` method is where the logic should go
         builder.Configure((b) => new(b)
         {
             Name = "Example Module",
-            Work = (m) =>
+            Work = async (m, t) =>
             {
                 m.Log(LogLevels.Information, "Doing work...");
+                await Task.CompletedTask;
             }
         });
 ```
-A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Action<IModule>` delegate or in the case of the `Module<T>` class the `Func<IModule, TResult>` delegate.
+A 'Module' doesn't have to be inherited, it can also be called directly in the kernel by impllementing the `Work` `Func<IModule, CancallationToken, Task>` delegate or in the case of the `Module<T>` class the `Func<IModule, CancallationToken, Task<TResult>>` delegate.
 ### IsEnabled
 If false the stage and its children will not run. Is set to true by default.
 ### MaxParallelChildren
@@ -111,7 +114,7 @@ Is an event that is called once the `Run` method has completed. Is always called
 ### OnCancellation
 Is an event that is called during the cancellation.
 ### PreCancellation
-Is an event that is called just before the cancellation of the stage is actioned. Be aware this is called from the kernel thread.
+Is an event that is called just before the cancellation of the stage is actioned. Be aware this is called from another context.
 ### CreateChildren
 ```c#
     GetStageBuilder<Module>()
@@ -125,14 +128,14 @@ Is an event that is called just before the cancellation of the stage is actioned
 ```
 Is passed the `StageBuilder` that created the stage. When children are built this way they will not be created until after the stage has completed. With `Module<T>` this makes it possible to consider the stage result when creating the children.
 ```c#
-    GetStageBuilder<Module<Result>>()
-        .Configure((b) => new Module<Result>(b)
-        {
-            Work = (m) => new() { IsGood = false },
-            CreateChildren = (b, r) =>
+        GetStageBuilder<Module<Result>>()
+            .Configure((b) => new Module<Result>(b)
             {
-                if (r.IsGood)
-                    b.Add<Module>((c) => c.Configure((c) => new Module(c)));
-            }
-        });
+                Work = async (m, t) => await Task.FromResult<Result>(new() { IsGood = false }),
+                CreateChildren = (b, r) =>
+                {
+                    if (r.IsGood)
+                        b.Add<Module>((c) => c.Configure((c) => new Module(c)));
+                }
+            });
 ```
